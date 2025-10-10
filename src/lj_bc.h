@@ -1,6 +1,6 @@
 /*
 ** Bytecode instruction format.
-** Copyright (C) 2005-2017 Mike Pall. See Copyright Notice in luajit.h
+** Copyright (C) 2005-2025 Mike Pall. See Copyright Notice in luajit.h
 */
 
 #ifndef _LJ_BC_H
@@ -96,7 +96,6 @@
   _(MOV,	dst,	___,	var,	___) \
   _(NOT,	dst,	___,	var,	___) \
   _(UNM,	dst,	___,	var,	unm) \
-  _(BNOT,	dst,	___,	var,	bnot) \
   _(LEN,	dst,	___,	var,	len) \
   \
   /* Binary ops. ORDER OPR. VV last, POW must be next. */ \
@@ -119,11 +118,6 @@
   _(MODVV,	dst,	var,	var,	mod) \
   \
   _(POW,	dst,	var,	var,	pow) \
-  _(BBAND,	dst,	var,	var,	band) \
-  _(BBOR,	dst,	var,	var,	bor) \
-  _(BBXOR,  dst,	var,	var,	xor) \
-  _(BBSHL,  dst,	var,	var,	shl) \
-  _(BBSHR,  dst,	var,	var,	shr) \
   _(CAT,	dst,	rbase,	rbase,	concat) \
   \
   /* Constant ops. */ \
@@ -263,6 +257,11 @@ typedef enum {
 static LJ_AINLINE int bc_isret(BCOp op)
 {
   return (op == BC_RETM || op == BC_RET || op == BC_RET0 || op == BC_RET1);
+}
+
+static LJ_AINLINE int bc_isret_or_tail(BCOp op)
+{
+  return (op == BC_CALLMT || op == BC_CALLT || bc_isret(op));
 }
 
 LJ_DATA const uint16_t lj_bc_mode[];
